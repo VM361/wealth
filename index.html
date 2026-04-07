@@ -1,0 +1,896 @@
+index.html
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WealthPilot — Your Financial Co-Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0a0d14;
+    --surface:  #111622;
+    --surface2: #182033;
+    --border:   rgba(255,255,255,0.07);
+    --text:     #e8edf7;
+    --muted:    #7a8aaa;
+    --accent:   #4fffb0;
+    --accent2:  #3de0a0;
+    --gold:     #f5c842;
+    --red:      #ff5f7e;
+    --radius:   16px;
+    --shadow:   0 8px 40px rgba(0,0,0,0.4);
+    --glow:     0 0 32px rgba(79,255,176,0.15);
+  }
+  [data-theme="light"] {
+    --bg:       #f0f4f8;
+    --surface:  #ffffff;
+    --surface2: #e8edf5;
+    --border:   rgba(0,0,0,0.08);
+    --text:     #0d1525;
+    --muted:    #6b7a99;
+    --accent:   #00a870;
+    --accent2:  #008f5e;
+    --gold:     #c99a00;
+    --red:      #e03050;
+    --shadow:   0 8px 40px rgba(0,0,0,0.10);
+    --glow:     0 0 32px rgba(0,168,112,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Figtree', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.35s, color 0.35s;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(10,13,20,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.35s;
+  }
+  [data-theme="light"] nav { background: rgba(240,244,248,0.85); }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem; color: var(--text); text-decoration: none;
+  }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 10px var(--accent); transform: scale(1); }
+    50%      { box-shadow: 0 0 20px var(--accent); transform: scale(1.15); }
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px; border-radius: 100px;
+    background: rgba(79,255,176,0.1); color: var(--accent);
+    border: 1px solid rgba(79,255,176,0.25);
+  }
+  [data-theme="light"] .badge {
+    background: rgba(0,168,112,0.1); color: var(--accent);
+    border-color: rgba(0,168,112,0.25);
+  }
+
+  .theme-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface2); cursor: pointer;
+    display: grid; place-items: center;
+    color: var(--muted); font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+  .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center; padding: 80px 20px 48px;
+    max-width: 720px; margin: 0 auto;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; width: 24px; height: 1px; background: var(--accent); opacity: 0.5;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.1; color: var(--text);
+    margin-bottom: 18px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero p {
+    font-size: 1.05rem; color: var(--muted); line-height: 1.7; max-width: 520px; margin: 0 auto;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .grid-main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    transition: background 0.35s, border-color 0.35s, box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: var(--shadow), var(--glow); }
+
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .card-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(79,255,176,0.1); border: 1px solid rgba(79,255,176,0.2);
+    display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0;
+  }
+  [data-theme="light"] .card-icon {
+    background: rgba(0,168,112,0.1); border-color: rgba(0,168,112,0.2);
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem; color: var(--text);
+  }
+  .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .field { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-prefix {
+    position: absolute; left: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem; color: var(--muted); pointer-events: none;
+  }
+  input[type="number"] {
+    width: 100%; padding: 13px 14px 13px 32px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 1rem;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,255,176,0.1);
+  }
+  [data-theme="light"] input[type="number"]:focus {
+    box-shadow: 0 0 0 3px rgba(0,168,112,0.1);
+  }
+  input[type="number"].no-prefix { padding-left: 14px; }
+
+  .btn {
+    width: 100%; padding: 14px;
+    background: var(--accent); color: #0a0d14;
+    border: none; border-radius: 10px;
+    font-family: 'Figtree', sans-serif; font-size: 1rem; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn:hover {
+    background: var(--accent2);
+    box-shadow: 0 4px 20px rgba(79,255,176,0.35);
+    transform: translateY(-1px);
+  }
+  .btn:active { transform: translateY(0); }
+
+  .right-col { display: flex; flex-direction: column; gap: 24px; }
+
+  .metrics-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 600px) { .metrics-grid { grid-template-columns: 1fr; } }
+
+  .metric-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 18px;
+    transition: background 0.35s;
+  }
+  .metric-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem; color: var(--text);
+    transition: color 0.3s;
+  }
+  .metric-value.positive { color: var(--accent); }
+  .metric-value.warning  { color: var(--gold);  }
+  .metric-value.negative { color: var(--red);   }
+  .metric-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; color: var(--muted); margin-top: 4px;
+  }
+
+  .progress-wrap { margin-top: 24px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px; border-radius: 100px;
+    background: var(--border); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    width: 0%; transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .advice-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .advice-item {
+    padding: 20px; border-radius: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.5s, transform 0.5s, background 0.35s, border-color 0.2s;
+    cursor: default;
+  }
+  .advice-item:hover {
+    border-color: rgba(79,255,176,0.2);
+    transform: translateY(0) !important;
+  }
+  [data-theme="light"] .advice-item:hover { border-color: rgba(0,168,112,0.2); }
+  .advice-item.visible { opacity: 1; transform: translateY(0); }
+
+  .advice-top {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+  }
+  .advice-icon {
+    font-size: 1.4rem; line-height: 1; flex-shrink: 0; margin-top: 2px;
+  }
+  .advice-meta { flex: 1; }
+  .advice-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); background: rgba(79,255,176,0.08);
+    border: 1px solid rgba(79,255,176,0.2);
+    border-radius: 4px; padding: 2px 8px; margin-bottom: 6px;
+  }
+  [data-theme="light"] .advice-tag {
+    background: rgba(0,168,112,0.08); border-color: rgba(0,168,112,0.2);
+  }
+  .advice-title {
+    font-weight: 600; font-size: 0.97rem; color: var(--text); line-height: 1.35;
+  }
+  .advice-body {
+    font-size: 0.875rem; color: var(--muted); line-height: 1.7;
+    padding-left: 0;
+  }
+
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-state .big-icon { font-size: 2.5rem; margin-bottom: 14px; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 24px;
+    font-size: 0.8rem; color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  footer span { color: var(--accent); }
+
+  /* ── FINANCIAL HEALTH BANNER ── */
+  .health-banner {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 18px 20px; border-radius: 12px; margin-bottom: 20px;
+    border: 1px solid; transition: all 0.4s;
+  }
+  .health-left { display: flex; align-items: center; gap: 14px; }
+  .health-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.1rem; font-weight: 700; flex-shrink: 0;
+    border: 1px solid currentColor; opacity: 0.85;
+  }
+  .health-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; opacity: 0.7; margin-bottom: 3px;
+  }
+  .health-status {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem; line-height: 1;
+  }
+  .health-desc {
+    font-size: 0.82rem; line-height: 1.5; opacity: 0.75;
+    max-width: 280px;
+  }
+
+  /* Good */
+  .health-good  { background: rgba(79,255,176,0.07); border-color: rgba(79,255,176,0.25); color: var(--accent); }
+  [data-theme="light"] .health-good { background: rgba(0,168,112,0.07); border-color: rgba(0,168,112,0.25); }
+
+  /* Risky */
+  .health-risky { background: rgba(245,200,66,0.07); border-color: rgba(245,200,66,0.30); color: var(--gold); }
+
+  /* Poor */
+  .health-poor  { background: rgba(255,95,126,0.08); border-color: rgba(255,95,126,0.30); color: var(--red); }
+  [data-theme="light"] .health-poor { color: var(--red); }
+
+  /* ── WARNING BADGE ── */
+  .warn-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(245,200,66,0.08); border: 1px solid rgba(245,200,66,0.28);
+    color: var(--gold); border-radius: 8px; padding: 10px 14px;
+    font-size: 0.8rem; font-weight: 500; margin-bottom: 18px;
+    animation: warnSlide 0.4s ease;
+  }
+  @keyframes warnSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PROGRESS FILL VARIANTS ── */
+  .good-fill  { background: linear-gradient(90deg, var(--accent), #a8ffda); }
+  .risky-fill { background: linear-gradient(90deg, var(--gold), #ffe08a); }
+  .poor-fill  { background: linear-gradient(90deg, var(--red), #ff9ab0); }
+
+
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero      { animation: fadeInUp 0.6s ease 0.1s both; }
+  .grid-main { animation: fadeInUp 0.6s ease 0.25s both; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-dot"></div>
+    WealthPilot
+  </a>
+  <div class="nav-right">
+    <span class="badge">Beta</span>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">AI-Powered Financial Planning</div>
+  <h1>Navigate your path to <em>financial freedom</em></h1>
+  <p>Enter your numbers below and WealthPilot will chart your course — with personalised AI-driven insights to accelerate your journey.</p>
+</section>
+
+<div class="container">
+  <div class="grid-main">
+
+    <div class="card" id="inputCard">
+      <div class="card-header">
+        <div class="card-icon">📥</div>
+        <div>
+          <div class="card-title">Your Finances</div>
+          <div class="card-sub">Fill in your current situation</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="income">Monthly Income</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="income" placeholder="85000" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="expenses">Monthly Expenses</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="expenses" placeholder="50000" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="savings">Current Savings</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="savings" placeholder="200000" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="retireAge">Target Retirement Age</label>
+        <div class="input-wrap">
+          <input type="number" id="retireAge" placeholder="55" min="25" max="80" class="no-prefix">
+        </div>
+      </div>
+      <button class="btn" id="calcBtn">Calculate My Plan →</button>
+    </div>
+
+    <div class="right-col">
+      <div class="card" id="dashCard">
+        <div class="card-header">
+          <div class="card-icon">📊</div>
+          <div>
+            <div class="card-title">Your Dashboard</div>
+            <div class="card-sub">Live projections based on your inputs</div>
+          </div>
+        </div>
+        <div id="dashContent">
+          <div class="empty-state">
+            <div class="big-icon">🧭</div>
+            <p>Complete the form and hit <strong>Calculate</strong> to see your financial roadmap.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="adviceCard">
+        <div class="card-header">
+          <div class="card-icon">🤖</div>
+          <div>
+            <div class="card-title">AI Insights</div>
+            <div class="card-sub">Personalised recommendations</div>
+          </div>
+        </div>
+        <div id="adviceContent">
+          <div class="empty-state">
+            <div class="big-icon">✨</div>
+            <p>AI advice will appear after your plan is generated.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built with <span>♥</span> · WealthPilot © 2025 · For educational purposes only — not financial advice.
+</footer>
+
+<script>
+  const themeBtn = document.getElementById('themeBtn');
+  const html = document.documentElement;
+  themeBtn.addEventListener('click', () => {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? '🌙' : '☀️';
+  });
+
+  // ── CORE RULES ──────────────────────────────────────────────
+  // 1. Monthly Savings      = Income - Expenses
+  // 2. Savings rate warning  < 20% of income
+  // 3. Retirement corpus    = Annual Expenses / 0.06  (16.67× rule)
+  // 4. Years to retirement  = (Target corpus - Current savings) / Annual savings
+  // 5. Health: Good ≥20% rate & ≤25 yrs | Risky 10-19% or ≤40 yrs | Poor <10% or >40 yrs
+
+  function calcPlan(income, expenses, savings, retireAge) {
+    // 1. Monthly & annual savings
+    var monthlySavings  = income - expenses;
+    var annualSavings   = monthlySavings * 12;
+    var annualExpenses  = expenses * 12;
+    var savingsRate     = income > 0 ? (monthlySavings / income) * 100 : 0;
+
+    // 3. Retirement corpus = yearly expenses / 0.06
+    var targetCorpus = annualExpenses > 0 ? annualExpenses / 0.06 : 0;
+
+    // 4. Years to retirement = (target corpus - current savings) / yearly savings
+    var gap          = targetCorpus - savings;
+    var yearsToRetire;
+    if (annualSavings <= 0) {
+      yearsToRetire = 999;          // can't retire on negative/zero savings
+    } else if (gap <= 0) {
+      yearsToRetire = 0;            // already there!
+    } else {
+      yearsToRetire = Math.ceil(gap / annualSavings);
+    }
+
+    // Recommended monthly investment = 80% of monthly surplus (floored at 0)
+    var monthlyInvest = Math.max(Math.round(monthlySavings * 0.8), 0);
+
+    // Progress toward corpus
+    var progress = targetCorpus > 0
+      ? Math.min(100, Math.round((savings / targetCorpus) * 100))
+      : 0;
+
+    // 5. Financial health status
+    var health;
+    if (savingsRate >= 20 && yearsToRetire <= 25 && monthlySavings > 0) {
+      health = 'good';
+    } else if (savingsRate >= 10 && yearsToRetire <= 40 && monthlySavings > 0) {
+      health = 'risky';
+    } else {
+      health = 'poor';
+    }
+
+    // Low-savings warning flag
+    var lowSavingsWarning = savingsRate < 20;
+
+    return {
+      monthlySavings:    Math.round(monthlySavings),
+      annualSavings:     Math.round(annualSavings),
+      monthlyInvest,
+      savingsRate:       Math.round(savingsRate),
+      targetCorpus:      Math.round(targetCorpus),
+      progress,
+      yearsToRetire:     yearsToRetire === 999 ? '—' : yearsToRetire,
+      yearsToRetireNum:  yearsToRetire,
+      health,
+      lowSavingsWarning,
+    };
+  }
+
+  function fmt(n) {
+    n = Math.abs(n);
+    if (n >= 10000000) return '₹' + (n / 10000000).toFixed(1) + 'Cr';
+    if (n >= 100000)   return '₹' + (n / 100000).toFixed(1) + 'L';
+    return '₹' + n.toLocaleString('en-IN');
+  }
+
+  function animateNum(el, target, isMoney, suffix) {
+    suffix = suffix || '';
+    const duration = 900;
+    const startTime = performance.now();
+    function step(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const val  = Math.round(target * ease);
+      el.textContent = isMoney ? fmt(val) : val + suffix;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ── HEALTH CONFIG ──
+  var HEALTH_CFG = {
+    good:  { label: 'Good',  icon: '✦', cls: 'health-good',  desc: 'You\'re on track. Keep this up and retirement is within reach.' },
+    risky: { label: 'Risky', icon: '⚠', cls: 'health-risky', desc: 'Your finances need attention. Small changes now prevent big problems later.' },
+    poor:  { label: 'Poor',  icon: '✕', cls: 'health-poor',  desc: 'Action required. Your current trajectory won\'t support retirement goals.' },
+  };
+
+  function renderDash(p) {
+    var savClass = p.monthlySavings >= 0 ? 'positive' : 'negative';
+    var yrClass  = p.yearsToRetireNum <= 25 ? 'positive' : p.yearsToRetireNum <= 40 ? 'warning' : 'negative';
+    var hc       = HEALTH_CFG[p.health];
+    var warnHtml = p.lowSavingsWarning
+      ? '<div class="warn-badge">⚡ Savings rate ' + p.savingsRate + '% — below the recommended 20%</div>'
+      : '';
+
+    document.getElementById('dashContent').innerHTML =
+      // ── Health Status Banner ──
+      '<div class="health-banner ' + hc.cls + '">' +
+        '<div class="health-left">' +
+          '<span class="health-icon">' + hc.icon + '</span>' +
+          '<div>' +
+            '<div class="health-label">Financial Health</div>' +
+            '<div class="health-status">' + hc.label + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="health-desc">' + hc.desc + '</div>' +
+      '</div>' +
+
+      warnHtml +
+
+      // ── Metrics ──
+      '<div class="metrics-grid">' +
+        '<div class="metric-card">' +
+          '<div class="metric-label">Monthly Savings</div>' +
+          '<div class="metric-value ' + savClass + '" id="mSav">0</div>' +
+          '<div class="metric-unit">income − expenses</div>' +
+        '</div>' +
+        '<div class="metric-card">' +
+          '<div class="metric-label">Years to Retire</div>' +
+          '<div class="metric-value ' + yrClass + '" id="mYr">' + (p.yearsToRetireNum >= 999 ? '—' : '0') + '</div>' +
+          '<div class="metric-unit">corpus ÷ annual savings</div>' +
+        '</div>' +
+        '<div class="metric-card">' +
+          '<div class="metric-label">Rec. Investment</div>' +
+          '<div class="metric-value positive" id="mInv">0</div>' +
+          '<div class="metric-unit">per month (80% surplus)</div>' +
+        '</div>' +
+      '</div>' +
+
+      // ── Progress ──
+      '<div class="progress-wrap">' +
+        '<div class="progress-label">' +
+          '<span>Corpus progress</span>' +
+          '<span>' + fmt(p.targetCorpus) + ' needed <span style="color:var(--muted)">(annual exp ÷ 6%)</span></span>' +
+        '</div>' +
+        '<div class="progress-bar"><div class="progress-fill ' + p.health + '-fill" id="pFill"></div></div>' +
+        '<div class="progress-label" style="margin-top:6px">' +
+          '<span style="color:var(--muted);font-size:0.7rem">Savings rate: <strong style="color:var(--text)">' + p.savingsRate + '%</strong></span>' +
+          '<span style="color:var(--muted);font-size:0.7rem">Funded: <strong style="color:var(--text)">' + p.progress + '%</strong></span>' +
+        '</div>' +
+      '</div>';
+
+    requestAnimationFrame(function() {
+      animateNum(document.getElementById('mSav'), Math.abs(p.monthlySavings), true, '');
+      if (p.yearsToRetireNum < 999) {
+        animateNum(document.getElementById('mYr'), p.yearsToRetireNum, false, ' yrs');
+      }
+      animateNum(document.getElementById('mInv'), p.monthlyInvest, true, '');
+      setTimeout(function() {
+        var fill = document.getElementById('pFill');
+        if (fill) fill.style.width = p.progress + '%';
+      }, 200);
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  //  AI ADVICE GENERATOR
+  //  Rule 1 → expenses > 70% income   : cut lifestyle costs
+  //  Rule 2 → savings rate < 20%      : increase SIP / invest more
+  //  Rule 3 → income < ₹40 000/month  : upskill / side income
+  //  Each rule selects from multiple copy variants so repeat users
+  //  see fresh language. Tone: warm, direct, human — not robot.
+  // ─────────────────────────────────────────────────────────────────
+
+  var ADVICE_POOL = {
+
+    // ── Rule 1: expenses > 70% of income ──────────────────────────
+    highExpenses: [
+      {
+        tag:   'Lifestyle Costs',
+        icon:  '🏷️',
+        title: 'Your expenses are eating your future',
+        body:  function(i, e, s, p) {
+          var pct = Math.round((e / i) * 100);
+          var excess = Math.round(e - i * 0.6);
+          return 'You\'re spending ' + pct + '% of your income — that leaves almost nothing to grow. '
+            + 'If you could trim just ' + fmt(excess) + '/month from lifestyle costs (eating out, streaming, impulse buys), '
+            + 'you\'d free up real money to invest. Start with a one-week spending diary. You might surprise yourself.';
+        }
+      },
+      {
+        tag:   'Spending Audit',
+        icon:  '🔍',
+        title: 'Try the 60% rule — it could change everything',
+        body:  function(i, e, s, p) {
+          var target = Math.round(i * 0.6);
+          return 'A healthy expenses-to-income ratio is around 60%. Right now you\'re above 70%, which means savings '
+            + 'get squeezed every single month. Your target expense ceiling: ' + fmt(target) + '/month. '
+            + 'Subscriptions, food delivery, and convenience spending are usually the fastest wins — check those first.';
+        }
+      }
+    ],
+
+    // ── Rule 2: savings rate < 20% ─────────────────────────────────
+    lowSavings: [
+      {
+        tag:   'Grow Your SIP',
+        icon:  '📈',
+        title: 'A small SIP bump today = a big difference at retirement',
+        body:  function(i, e, s, p) {
+          var sipNow  = p.monthlyInvest;
+          var sipGoal = Math.round(i * 0.2);
+          return 'You\'re currently on track to invest around ' + fmt(sipNow) + '/month. '
+            + 'But to hit the 20% savings benchmark, you\'d want at least ' + fmt(sipGoal) + '/month going into a SIP. '
+            + 'Even moving it up by ' + fmt(Math.round((sipGoal - sipNow) / 2)) + ' to start is better than nothing — '
+            + 'and automated SIPs mean you never "forget" to invest.';
+        }
+      },
+      {
+        tag:   'Invest First',
+        icon:  '🏦',
+        title: 'Pay yourself before you pay anyone else',
+        body:  function(i, e, s, p) {
+          var rate = p.savingsRate;
+          return 'Your savings rate is sitting at ' + rate + '%. The simple fix: move your SIP date to the 1st of the month — '
+            + 'right after salary hits. When investing happens automatically before you spend, you\'ll adjust your lifestyle '
+            + 'to what\'s left, not the other way around. It sounds small. It isn\'t.';
+        }
+      }
+    ],
+
+    // ── Rule 3: income < ₹40 000/month ────────────────────────────
+    lowIncome: [
+      {
+        tag:   'Boost Income',
+        icon:  '🚀',
+        title: 'The fastest way to save more is to earn more',
+        body:  function(i, e, s, p) {
+          var sideTarget = Math.round(i * 0.3);
+          return 'At ' + fmt(i) + '/month, cutting costs alone won\'t build meaningful wealth fast enough. '
+            + 'A side income of even ' + fmt(sideTarget) + '/month — freelancing, tutoring, selling a skill online — '
+            + 'could cut your retirement timeline by years. Platforms like Toptal, Upwork, or even YouTube '
+            + 'have turned part-time skills into full-time freedom for thousands of people.';
+        }
+      },
+      {
+        tag:   'Upskill Now',
+        icon:  '🎓',
+        title: 'One skill upgrade could change your income bracket',
+        body:  function(i, e, s, p) {
+          return 'With income at ' + fmt(i) + '/month, the highest-return investment you can make right now is in yourself. '
+            + 'Courses in data, design, coding, or finance often cost under ₹10,000 and can translate into a '
+            + '20–40% salary jump within 12–18 months. That\'s a better return than any mutual fund.';
+        }
+      }
+    ],
+
+    // ── Fallback: healthy finances — reinforce good habits ─────────
+    onTrack: [
+      {
+        tag:   'Stay the Course',
+        icon:  '✅',
+        title: 'You\'re doing the right things — don\'t stop',
+        body:  function(i, e, s, p) {
+          return 'Your expenses are under control, you\'re saving at a healthy rate, and your income gives you '
+            + 'room to invest. The biggest risk now is lifestyle inflation — as income grows, make sure your '
+            + 'savings rate grows with it, not just your spending. Every ₹1,000 extra you invest today '
+            + 'could be ₹10,000+ at retirement.';
+        }
+      }
+    ]
+  };
+
+  // Pick one variant per rule category (cycles so repeat runs feel fresh)
+  var _pickIdx = 0;
+  function pickFrom(pool) {
+    var i = _pickIdx % pool.length;
+    _pickIdx++;
+    return pool[i];
+  }
+
+  function generateAdvice(income, expenses, savings, p) {
+    _pickIdx = 0;   // reset so first run is always index 0
+    var tips     = [];
+    var expRatio = income > 0 ? expenses / income : 0;
+
+    // ── Rule 1: expenses > 70% income ──
+    if (expRatio > 0.70) {
+      var t = pickFrom(ADVICE_POOL.highExpenses);
+      tips.push({ tag: t.tag, icon: t.icon, title: t.title, body: t.body(income, expenses, savings, p) });
+    }
+
+    // ── Rule 2: savings rate < 20% ──
+    if (p.savingsRate < 20) {
+      var t2 = pickFrom(ADVICE_POOL.lowSavings);
+      tips.push({ tag: t2.tag, icon: t2.icon, title: t2.title, body: t2.body(income, expenses, savings, p) });
+    }
+
+    // ── Rule 3: income < ₹40 000/month ──
+    if (income < 40000) {
+      var t3 = pickFrom(ADVICE_POOL.lowIncome);
+      tips.push({ tag: t3.tag, icon: t3.icon, title: t3.title, body: t3.body(income, expenses, savings, p) });
+    }
+
+    // ── Pad to exactly 3 tips ──
+    // If fewer than 3 rules fired, fill from on-track / positive advice
+    var extras = [
+      {
+        tag: 'Tax Efficiency', icon: '💡',
+        title: 'Make the taxman work less, you work more',
+        body: 'You can invest up to ₹1.5L/year in ELSS funds and get a full tax deduction under 80C. Add ₹50K more via NPS under 80CCD. '
+            + 'That\'s up to ' + fmt(Math.round((income * 12) * 0.30 * 0.10)) + ' back in your pocket annually — money that compounds when reinvested.'
+      },
+      {
+        tag: 'Emergency Fund', icon: '🛡️',
+        title: 'Your safety net is your first investment',
+        body: 'Before chasing returns, make sure you have ' + fmt(expenses * 6) + ' sitting in a liquid fund or high-yield savings. '
+            + 'This isn\'t "dead money" — it\'s the insurance that stops you from panic-selling your investments when life gets messy.'
+      },
+      {
+        tag: 'Diversify', icon: '🌐',
+        title: 'Don\'t put all your eggs in one asset',
+        body: 'A solid beginner split: 60% in a broad index fund (Nifty 50 or similar), 30% in short-term debt funds, '
+            + '10% in gold ETFs. This mix captures equity growth while cushioning against market dips — and takes 15 minutes to set up.'
+      }
+    ];
+
+    var ei = 0;
+    while (tips.length < 3 && ei < extras.length) {
+      tips.push(extras[ei]);
+      ei++;
+    }
+
+    return tips.slice(0, 3);
+  }
+
+  // ── RENDER ADVICE (with typewriter-style staggered reveal + tags) ──
+  function renderAdvice(tips) {
+    var html = '<div class="advice-list">';
+    for (var i = 0; i < tips.length; i++) {
+      html +=
+        '<div class="advice-item" id="tip' + i + '">' +
+          '<div class="advice-top">' +
+            '<span class="advice-icon">' + tips[i].icon + '</span>' +
+            '<div class="advice-meta">' +
+              '<span class="advice-tag">' + tips[i].tag + '</span>' +
+              '<div class="advice-title">' + tips[i].title + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="advice-body">' + tips[i].body + '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    document.getElementById('adviceContent').innerHTML = html;
+
+    // Staggered slide-up reveal
+    for (var j = 0; j < tips.length; j++) {
+      (function(idx) {
+        setTimeout(function() {
+          var el = document.getElementById('tip' + idx);
+          if (el) el.classList.add('visible');
+        }, 120 + idx * 180);
+      })(j);
+    }
+  }
+
+  function runCalc() {
+    var income    = parseFloat(document.getElementById('income').value)    || 0;
+    var expenses  = parseFloat(document.getElementById('expenses').value)  || 0;
+    var savings   = parseFloat(document.getElementById('savings').value)   || 0;
+    var retireAge = parseFloat(document.getElementById('retireAge').value) || 55;
+    if (!income || !expenses) return false;
+    var plan = calcPlan(income, expenses, savings, retireAge);
+    var tips = generateAdvice(income, expenses, savings, plan);
+    renderDash(plan);
+    renderAdvice(tips);
+    return true;
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', function() {
+    var income = document.getElementById('income');
+    if (!parseFloat(income.value)) {
+      income.focus();
+      income.style.borderColor = 'var(--red)';
+      setTimeout(function() { income.style.borderColor = ''; }, 1500);
+      return;
+    }
+    var ok = runCalc();
+    if (ok && window.innerWidth < 800) {
+      document.getElementById('dashCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  ['income','expenses','savings','retireAge'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', runCalc);
+  });
+</script>
+</body>
+</html>
